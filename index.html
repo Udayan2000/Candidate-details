@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Professional Candidate Management System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" />
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+    <header class="header">
+        <div class="header-grid">
+            <div class="header-branding">
+                <i class="fa-solid fa-graduation-cap"></i>
+                <h1>Candidate Management System</h1>
+            </div>
+            <a href="dashboard.html" class="nav-link">
+                <i class="fa-solid fa-table"></i>
+                <span>Dashboard</span>
+            </a>
+        </div>
+    </header>
+
+    <section class="main-section">
+        <div class="container">
+            <div class="form-header">
+                <div class="header-content">
+                    <h1>Candidate Registration</h1>
+                    <p>Complete the form below to register a new candidate</p>
+                </div>
+            </div>
+
+            <div class="formwrapper">
+                <form id="candidateForm">
+                    <div class="form-grid">
+                        <!-- Left Column: Personal Information -->
+                        <div class="form-column">
+                            <fieldset class="form-section">
+                                <legend>Personal Information</legend>
+                                
+                                <div class="input-group">
+                                    <label for="candidateName">Full Name *</label>
+                                    <input type="text" id="candidateName" name="candidateName" required>
+                                    <span class="error-message" id="nameError"></span>
+                                </div>
+
+                                <div class="input-group">
+                                    <label for="candidateId">Candidate ID *</label>
+                                    <input type="text" id="candidateId" name="candidateId" required>
+                                    <span class="error-message" id="idError"></span>
+                                </div>
+
+                                <div class="input-group">
+                                    <label for="email">Email Address</label>
+                                    <input type="email" id="email" name="email">
+                                    <span class="error-message" id="emailError"></span>
+                                </div>
+
+                                <div class="input-group">
+                                    <label for="phone">Phone Number</label>
+                                    <input type="tel" id="phone" name="phone">
+                                    <span class="error-message" id="phoneError"></span>
+                                </div>
+
+                                <div class="input-group">
+                                    <label for="dob">Date of Birth</label>
+                                    <input type="date" id="dob" name="dob">
+                                </div>
+
+                                <div class="input-group">
+                                    <label for="bloodGroup">Blood Group</label>
+                                    <select id="bloodGroup" name="bloodGroup">
+                                        <option value="">Select Blood Group</option>
+                                        <option value="A+">A+</option>
+                                        <option value="A-">A-</option>
+                                        <option value="B+">B+</option>
+                                        <option value="B-">B-</option>
+                                        <option value="O+">O+</option>
+                                        <option value="O-">O-</option>
+                                        <option value="AB+">AB+</option>
+                                        <option value="AB-">AB-</option>
+                                    </select>
+                                </div>
+                            </fieldset>
+
+                            <fieldset class="form-section">
+                                <legend>Organization Information</legend>
+                                
+                                <div class="input-group">
+                                    <label for="organizationName">Organization Name</label>
+                                    <input type="text" id="organizationName" name="organizationName">
+                                </div>
+
+                                <div class="input-group">
+                                    <label for="fatherName">Father's Name</label>
+                                    <input type="text" id="fatherName" name="fatherName">
+                                </div>
+
+                                <div class="input-group">
+                                    <label for="studentClass">Class/Grade</label>
+                                    <input type="text" id="studentClass" name="studentClass">
+                                </div>
+
+                                <div class="input-group">
+                                    <label for="section">Section</label>
+                                    <input type="text" id="section" name="section">
+                                </div>
+
+                                <div class="input-group">
+                                    <label for="address">Address</label>
+                                    <textarea id="address" name="address" rows="4" placeholder="Enter full address"></textarea>
+                                </div>
+                            </fieldset>
+                        </div>
+
+                        <!-- Right Column: Photo Capture -->
+                        <div class="form-column photo-column">
+                            <fieldset class="form-section photo-section">
+                                <legend>Candidate Photo</legend>
+                                
+                                <div class="camera-container">
+                                    <div class="camera-box">
+                                        <h3>Live Camera</h3>
+                                        <video id="video" autoplay playsinline></video>
+                                        <div class="camera-overlay"></div>
+                                    </div>
+
+                                    <div class="button-group">
+                                        <button type="button" class="btn btn-primary" id="openCamera">
+                                            <i class="fa-solid fa-camera"></i>
+                                            Open Camera
+                                        </button>
+                                        <button type="button" class="btn btn-secondary" id="capturePhoto">
+                                            <i class="fa-solid fa-circle"></i>
+                                            Capture
+                                        </button>
+                                        <button type="button" class="btn btn-secondary" id="switchCamera">
+                                            <i class="fa-solid fa-arrow-rotate-right"></i>
+                                            Rotate
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="upload-container">
+                                    <h3>Upload Image</h3>
+                                    <label class="upload-box" for="fileUpload">
+                                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                                        <p>Click to upload or drag and drop</p>
+                                        <span>PNG, JPG up to 10MB</span>
+                                    </label>
+                                    <input type="file" id="fileUpload" class="file-input" accept="image/*">
+                                    <span class="error-message" id="imageError"></span>
+                                </div>
+
+                                <div class="preview-container">
+                                    <h3>Preview</h3>
+                                    <div class="preview-wrapper">
+                                        <img id="previewImage" class="preview-image">
+                                        <div class="no-preview" id="noPreview">
+                                            <i class="fa-solid fa-image"></i>
+                                            <p>No photo selected</p>
+                                        </div>
+                                    </div>
+                                    <button type="button" class="btn btn-danger" id="deletePhoto">
+                                        <i class="fa-solid fa-trash"></i>
+                                        Delete Photo
+                                    </button>
+                                </div>
+                            </fieldset>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-submit">
+                            <i class="fa-solid fa-check"></i>
+                            Save Candidate
+                        </button>
+                        <button type="reset" class="btn btn-reset">
+                            <i class="fa-solid fa-rotate-left"></i>
+                            Clear Form
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="bg-shape shape1"></div>
+        <div class="bg-shape shape2"></div>
+        <div class="bg-shape shape3"></div>
+    </section>
+
+    <script src="script.js"></script>
+</body>
+</html>

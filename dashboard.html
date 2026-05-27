@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Candidate Management</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" />
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+    <header class="header">
+        <div class="header-grid">
+            <div class="header-branding">
+                <i class="fa-solid fa-graduation-cap"></i>
+                <h1>Candidate Management System</h1>
+            </div>
+            <a href="index.html" class="nav-link">
+                <i class="fa-solid fa-plus"></i>
+                <span>Add Candidate</span>
+            </a>
+        </div>
+    </header>
+
+    <section class="main-section">
+        <div class="container">
+            <div class="dashboard-header">
+                <div class="header-content">
+                    <h1>Candidates Dashboard</h1>
+                    <p>Manage and track all candidate registrations</p>
+                </div>
+                <div class="dashboard-stats">
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalCandidates">0</div>
+                        <div class="stat-label">Total Candidates</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-toolbar">
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="searchInput" placeholder="Search by name, ID, or organization...">
+                </div>
+                <div class="toolbar-actions">
+                    <button class="btn btn-secondary" id="exportBtn">
+                        <i class="fa-solid fa-download"></i>
+                        Export to Excel
+                    </button>
+                    <button class="btn btn-danger" id="deleteAllBtn">
+                        <i class="fa-solid fa-trash"></i>
+                        Clear All
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-wrapper">
+                <table class="data-table" id="candidatesTable">
+                    <thead>
+                        <tr>
+                            <th class="col-photo">Photo</th>
+                            <th class="col-name">Name</th>
+                            <th class="col-id">ID</th>
+                            <th class="col-email">Email</th>
+                            <th class="col-phone">Phone</th>
+                            <th class="col-org">Organization</th>
+                            <th class="col-class">Class</th>
+                            <th class="col-blood">Blood</th>
+                            <th class="col-actions">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <tr class="empty-state">
+                            <td colspan="9">
+                                <div class="empty-message">
+                                    <i class="fa-solid fa-inbox"></i>
+                                    <p>No candidates registered yet</p>
+                                    <a href="index.html" class="btn btn-primary">Add First Candidate</a>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="bg-shape shape1"></div>
+        <div class="bg-shape shape2"></div>
+    </section>
+
+    <!-- Modal for viewing details -->
+    <div id="detailsModal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" id="closeModal">&times;</button>
+            <div class="modal-body" id="modalBody"></div>
+        </div>
+    </div>
+
+    <!-- Modal for editing candidate -->
+    <div id="editModal" class="modal">
+        <div class="modal-content modal-large">
+            <button class="modal-close" id="closeEditModal">&times;</button>
+            <div id="editFormContainer"></div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
