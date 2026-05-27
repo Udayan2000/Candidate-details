@@ -470,7 +470,7 @@ body {
     font-size: 1.1rem;
     padding: 1rem 2rem;
     width: 100%;
-    /* margin-top: 2rem; */
+    margin-top: 2rem;
 }
 
 .btn-submit:hover {
@@ -892,8 +892,68 @@ body {
 }
 
 /* ============================================
-   RESPONSIVE DESIGN
+   PAGINATION STYLES
    ============================================ */
+
+.pagination-info {
+    display: flex;
+    justify-content: center;
+    margin: 2rem 0;
+    animation: slideUp 0.3s ease-out;
+}
+
+.pagination-btn {
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 0.5rem;
+    padding: 0.5rem 1rem;
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+}
+
+.pagination-btn:hover:not(:disabled) {
+    background: var(--primary-light);
+    transform: translateY(-2px);
+}
+
+.pagination-btn:disabled {
+    background: var(--text-light);
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+/* ============================================
+   PERFORMANCE OPTIMIZATIONS
+   ============================================ */
+
+/* Enable GPU acceleration */
+.table-wrapper {
+    transform: translateZ(0);
+    will-change: transform;
+}
+
+.data-table tbody tr {
+    will-change: background-color;
+}
+
+/* Image optimization for tables */
+.table-photo {
+    content-visibility: auto;
+    contain: layout style paint;
+}
+
+/* Reduce layout thrashing */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation: none !important;
+        transition: none !important;
+    }
+}
 
 @media (max-width: 1024px) {
     .form-grid {
@@ -1024,6 +1084,15 @@ body {
     .data-table th,
     .data-table td {
         padding: 0.5rem;
+        font-size: 0.85rem;
+    }
+
+    .pagination-info {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .pagination-info span {
         font-size: 0.85rem;
     }
 }
