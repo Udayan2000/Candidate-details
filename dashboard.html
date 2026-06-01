@@ -1,109 +1,1145 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard - Candidate Management</title>
-    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" />
-    <link rel="stylesheet" href="style.css" />
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Candidate Management Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet" />
+<style>
+/* ============================================================
+   DESIGN TOKENS & RESET
+   ============================================================ */
+:root {
+  --c-bg:          #0d0f14;
+  --c-surface:     #13161d;
+  --c-surface2:    #1a1d27;
+  --c-surface3:    #20243100;
+  --c-border:      rgba(255,255,255,0.07);
+  --c-border2:     rgba(255,255,255,0.12);
+  --c-text:        #e8eaf0;
+  --c-muted:       #7b8097;
+  --c-muted2:      #4e5368;
+  --c-accent:      #5b6ef5;
+  --c-accent2:     #7c8df7;
+  --c-accent-glow: rgba(91,110,245,0.18);
+  --c-green:       #34d399;
+  --c-green-glow:  rgba(52,211,153,0.15);
+  --c-amber:       #fbbf24;
+  --c-amber-glow:  rgba(251,191,36,0.15);
+  --c-red:         #f87171;
+  --c-red-glow:    rgba(248,113,113,0.15);
+  --c-cyan:        #22d3ee;
+  --c-cyan-glow:   rgba(34,211,238,0.15);
+  --r-sm:          6px;
+  --r-md:          12px;
+  --r-lg:          18px;
+  --r-xl:          24px;
+  --shadow-card:   0 1px 3px rgba(0,0,0,0.4), 0 8px 32px rgba(0,0,0,0.3);
+  --shadow-modal:  0 24px 80px rgba(0,0,0,0.7);
+  --tr:            all 0.22s cubic-bezier(0.4,0,0.2,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--c-bg);
+  color:var(--c-text);
+  min-height:100vh;
+  overflow-x:hidden;
+  font-size:14px;
+  line-height:1.6;
+}
+img{max-width:100%;display:block}
+button,input,select,textarea{font-family:inherit}
+a{color:inherit;text-decoration:none}
+
+/* ============================================================
+   SCROLLBAR
+   ============================================================ */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--c-surface)}
+::-webkit-scrollbar-thumb{background:var(--c-muted2);border-radius:99px}
+::-webkit-scrollbar-thumb:hover{background:var(--c-muted)}
+
+/* ============================================================
+   APP SHELL
+   ============================================================ */
+.app-shell{display:flex;flex-direction:column;min-height:100vh}
+
+/* ============================================================
+   TOP NAV
+   ============================================================ */
+.topnav{
+  position:sticky;top:0;z-index:200;
+  background:rgba(13,15,20,0.92);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--c-border);
+  padding:0 24px;
+  height:60px;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+}
+.topnav-brand{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.brand-icon{
+  width:34px;height:34px;border-radius:9px;
+  background:linear-gradient(135deg,var(--c-accent),#a78bfa);
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;box-shadow:0 0 16px var(--c-accent-glow);
+}
+.brand-name{font-size:15px;font-weight:700;letter-spacing:-0.3px;white-space:nowrap}
+.brand-name span{color:var(--c-muted);font-weight:400}
+.topnav-actions{display:flex;align-items:center;gap:8px}
+.topnav-badge{
+  background:var(--c-surface2);border:1px solid var(--c-border2);
+  border-radius:6px;padding:5px 12px;font-size:12px;font-weight:500;
+  color:var(--c-muted);white-space:nowrap;
+}
+.topnav-badge strong{color:var(--c-accent2);margin-left:4px}
+.btn-nav{
+  display:flex;align-items:center;gap:6px;
+  padding:7px 14px;border-radius:8px;border:1px solid var(--c-border2);
+  background:var(--c-surface2);color:var(--c-text);
+  font-size:13px;font-weight:500;cursor:pointer;
+  transition:var(--tr);white-space:nowrap;
+}
+.btn-nav:hover{border-color:var(--c-accent);color:var(--c-accent);background:var(--c-accent-glow)}
+.btn-nav svg{width:14px;height:14px;flex-shrink:0}
+
+/* ============================================================
+   PAGE CONTENT
+   ============================================================ */
+.page-content{flex:1;padding:24px;max-width:1600px;margin:0 auto;width:100%}
+
+/* ============================================================
+   PAGE HEADER
+   ============================================================ */
+.page-header{
+  display:flex;align-items:flex-start;justify-content:space-between;
+  margin-bottom:24px;gap:16px;flex-wrap:wrap;
+}
+.page-title{font-size:24px;font-weight:700;letter-spacing:-0.5px;line-height:1.2}
+.page-title span{
+  font-family:'DM Serif Display',serif;font-style:italic;
+  background:linear-gradient(90deg,var(--c-accent2),var(--c-cyan));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.page-sub{color:var(--c-muted);font-size:13px;margin-top:3px}
+
+/* ============================================================
+   STATS CARDS
+   ============================================================ */
+.stats-row{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px;
+}
+.stat-card{
+  background:var(--c-surface);border:1px solid var(--c-border);
+  border-radius:var(--r-lg);padding:20px 24px;
+  display:flex;align-items:center;gap:16px;
+  box-shadow:var(--shadow-card);
+  position:relative;overflow:hidden;transition:var(--tr);
+}
+.stat-card::before{
+  content:'';position:absolute;inset:0;opacity:0;
+  transition:opacity 0.3s;pointer-events:none;
+  border-radius:inherit;
+}
+.stat-card:hover{transform:translateY(-2px);border-color:var(--c-border2)}
+.stat-card:hover::before{opacity:1}
+.stat-card.total::before{background:linear-gradient(135deg,var(--c-accent-glow),transparent)}
+.stat-card.saved::before{background:linear-gradient(135deg,var(--c-green-glow),transparent)}
+.stat-card.deleted::before{background:linear-gradient(135deg,var(--c-red-glow),transparent)}
+.stat-icon{
+  width:48px;height:48px;border-radius:12px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:20px;
+}
+.stat-card.total .stat-icon{background:var(--c-accent-glow);color:var(--c-accent2)}
+.stat-card.saved .stat-icon{background:var(--c-green-glow);color:var(--c-green)}
+.stat-card.deleted .stat-icon{background:var(--c-red-glow);color:var(--c-red)}
+.stat-body{}
+.stat-num{font-size:28px;font-weight:700;line-height:1;letter-spacing:-1px}
+.stat-card.total .stat-num{color:var(--c-accent2)}
+.stat-card.saved .stat-num{color:var(--c-green)}
+.stat-card.deleted .stat-num{color:var(--c-red)}
+.stat-label{color:var(--c-muted);font-size:12px;font-weight:500;margin-top:3px;text-transform:uppercase;letter-spacing:0.5px}
+.stat-trend{
+  margin-left:auto;font-size:11px;padding:2px 8px;border-radius:99px;font-weight:600;flex-shrink:0;
+}
+.stat-card.total .stat-trend{background:var(--c-accent-glow);color:var(--c-accent2)}
+.stat-card.saved .stat-trend{background:var(--c-green-glow);color:var(--c-green)}
+.stat-card.deleted .stat-trend{background:var(--c-red-glow);color:var(--c-red)}
+
+/* ============================================================
+   TOOLBAR (header container)
+   ============================================================ */
+.toolbar-container{
+  background:var(--c-surface);border:1px solid var(--c-border);
+  border-radius:var(--r-lg);padding:16px 20px;
+  margin-bottom:16px;box-shadow:var(--shadow-card);
+}
+.toolbar-inner{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.search-wrap{
+  position:relative;flex:1;min-width:220px;
+}
+.search-icon{
+  position:absolute;left:12px;top:50%;transform:translateY(-50%);
+  color:var(--c-muted2);pointer-events:none;
+}
+.search-icon svg{width:15px;height:15px}
+.search-input{
+  width:100%;height:38px;background:var(--c-bg);
+  border:1px solid var(--c-border2);border-radius:9px;
+  padding:0 12px 0 38px;color:var(--c-text);font-size:13px;
+  transition:var(--tr);outline:none;
+}
+.search-input::placeholder{color:var(--c-muted2)}
+.search-input:focus{border-color:var(--c-accent);box-shadow:0 0 0 3px var(--c-accent-glow)}
+.search-clear{
+  position:absolute;right:10px;top:50%;transform:translateY(-50%);
+  background:none;border:none;cursor:pointer;color:var(--c-muted);padding:2px;
+  display:none;border-radius:4px;
+}
+.search-clear:hover{color:var(--c-text)}
+.search-clear svg{width:14px;height:14px}
+.toolbar-divider{width:1px;height:28px;background:var(--c-border2);flex-shrink:0}
+.btn{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:0 16px;height:38px;border-radius:9px;border:1px solid transparent;
+  font-size:13px;font-weight:600;cursor:pointer;transition:var(--tr);white-space:nowrap;
+}
+.btn svg{width:14px;height:14px;flex-shrink:0}
+.btn-ghost{background:transparent;border-color:var(--c-border2);color:var(--c-muted)}
+.btn-ghost:hover{border-color:var(--c-accent);color:var(--c-accent);background:var(--c-accent-glow)}
+.btn-export{background:var(--c-accent-glow);border-color:var(--c-accent);color:var(--c-accent2)}
+.btn-export:hover{background:var(--c-accent);color:#fff;box-shadow:0 0 20px var(--c-accent-glow)}
+.btn-danger-outline{background:var(--c-red-glow);border-color:rgba(248,113,113,0.3);color:var(--c-red)}
+.btn-danger-outline:hover{background:var(--c-red);color:#fff;border-color:var(--c-red)}
+.btn-primary-solid{background:var(--c-accent);border-color:var(--c-accent);color:#fff}
+.btn-primary-solid:hover{background:var(--c-accent2);box-shadow:0 0 24px var(--c-accent-glow)}
+.btn-danger-solid{background:var(--c-red);border-color:var(--c-red);color:#fff}
+.btn-danger-solid:hover{filter:brightness(1.1)}
+.btn-neutral{background:var(--c-surface2);border-color:var(--c-border2);color:var(--c-muted)}
+.btn-neutral:hover{border-color:var(--c-border);color:var(--c-text)}
+.btn:disabled{opacity:0.45;cursor:not-allowed;pointer-events:none}
+
+/* ============================================================
+   TABLE WRAPPER
+   ============================================================ */
+.table-outer{
+  background:var(--c-surface);border:1px solid var(--c-border);
+  border-radius:var(--r-lg);overflow:hidden;
+  box-shadow:var(--shadow-card);margin-bottom:16px;
+}
+.table-scroll{overflow:auto;max-height:calc(100vh - 380px);min-height:320px}
+table{width:100%;border-collapse:collapse;min-width:980px}
+thead{position:sticky;top:0;z-index:10}
+thead tr{background:var(--c-surface2);border-bottom:1px solid var(--c-border2)}
+th{
+  padding:11px 14px;text-align:left;white-space:nowrap;
+  font-size:11px;font-weight:700;color:var(--c-muted);
+  text-transform:uppercase;letter-spacing:0.7px;
+  user-select:none;
+}
+th:first-child{padding-left:20px}
+th:last-child{padding-right:20px}
+tbody tr{
+  border-bottom:1px solid var(--c-border);
+  transition:background 0.15s;
+}
+tbody tr:nth-child(even){background:rgba(255,255,255,0.014)}
+tbody tr:hover{background:rgba(91,110,245,0.06)}
+tbody tr:last-child{border-bottom:none}
+td{
+  padding:12px 14px;vertical-align:middle;
+  font-size:13px;color:var(--c-text);
+}
+td:first-child{padding-left:20px}
+td:last-child{padding-right:20px}
+.td-photo{width:52px}
+.candidate-photo{
+  width:40px;height:40px;border-radius:10px;object-fit:cover;
+  border:1px solid var(--c-border2);background:var(--c-surface2);
+}
+.photo-placeholder{
+  width:40px;height:40px;border-radius:10px;background:var(--c-surface2);
+  border:1px solid var(--c-border);display:flex;align-items:center;
+  justify-content:center;color:var(--c-muted2);font-size:16px;flex-shrink:0;
+}
+.td-name .name-main{font-weight:600;font-size:13px}
+.td-name .name-id{font-size:11px;color:var(--c-muted);margin-top:2px}
+.badge{
+  display:inline-block;padding:2px 8px;border-radius:5px;
+  font-size:11px;font-weight:600;
+}
+.badge-section{background:rgba(34,211,238,0.12);color:var(--c-cyan)}
+.badge-blood{background:rgba(248,113,113,0.12);color:var(--c-red)}
+.action-cell{display:flex;gap:6px;align-items:center}
+.act-btn{
+  width:30px;height:30px;border-radius:7px;border:1px solid var(--c-border2);
+  background:transparent;cursor:pointer;display:flex;align-items:center;
+  justify-content:center;transition:var(--tr);color:var(--c-muted);flex-shrink:0;
+}
+.act-btn svg{width:13px;height:13px}
+.act-btn:hover{border-color:var(--c-accent);color:var(--c-accent);background:var(--c-accent-glow)}
+.act-btn.del:hover{border-color:var(--c-red);color:var(--c-red);background:var(--c-red-glow)}
+.act-btn.dl:hover{border-color:var(--c-green);color:var(--c-green);background:var(--c-green-glow)}
+.text-muted{color:var(--c-muted)}
+.text-xs{font-size:11px}
+.no-wrap{white-space:nowrap}
+.addr-cell{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* empty state */
+.empty-state-row td{border:none}
+.empty-state{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:72px 24px;gap:12px;color:var(--c-muted);
+}
+.empty-icon{font-size:48px;opacity:0.3}
+.empty-state p{font-size:15px;font-weight:500}
+.empty-state span{font-size:13px;color:var(--c-muted2)}
+
+/* ============================================================
+   PAGINATION FOOTER (bordered container)
+   ============================================================ */
+.pagination-container{
+  background:var(--c-surface);border:1px solid var(--c-border);
+  border-radius:var(--r-lg);padding:12px 20px;
+  box-shadow:var(--shadow-card);
+  display:flex;align-items:center;justify-content:space-between;
+  gap:12px;flex-wrap:wrap;
+}
+.page-info{font-size:12px;color:var(--c-muted);white-space:nowrap}
+.page-info strong{color:var(--c-text)}
+.page-controls{display:flex;align-items:center;gap:6px}
+.page-btn{
+  width:32px;height:32px;border-radius:8px;border:1px solid var(--c-border2);
+  background:transparent;color:var(--c-muted);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:600;transition:var(--tr);
+}
+.page-btn:hover:not(:disabled){border-color:var(--c-accent);color:var(--c-accent);background:var(--c-accent-glow)}
+.page-btn.active{background:var(--c-accent);border-color:var(--c-accent);color:#fff}
+.page-btn:disabled{opacity:0.3;cursor:not-allowed}
+.page-btn svg{width:12px;height:12px}
+.page-ellipsis{color:var(--c-muted2);font-size:12px;padding:0 2px}
+.per-page-wrap{display:flex;align-items:center;gap:8px}
+.per-page-label{font-size:12px;color:var(--c-muted);white-space:nowrap}
+.per-page-select{
+  height:32px;background:var(--c-surface2);border:1px solid var(--c-border2);
+  border-radius:8px;color:var(--c-text);font-size:12px;padding:0 8px;
+  outline:none;cursor:pointer;transition:var(--tr);
+}
+.per-page-select:focus{border-color:var(--c-accent)}
+
+/* ============================================================
+   MODALS
+   ============================================================ */
+.modal-backdrop{
+  position:fixed;inset:0;z-index:900;
+  background:rgba(0,0,0,0.75);
+  backdrop-filter:blur(8px);
+  display:flex;align-items:center;justify-content:center;padding:24px;
+  opacity:0;pointer-events:none;transition:opacity 0.25s;
+}
+.modal-backdrop.open{opacity:1;pointer-events:auto}
+.modal-box{
+  background:var(--c-surface);border:1px solid var(--c-border2);
+  border-radius:var(--r-xl);box-shadow:var(--shadow-modal);
+  padding:32px;max-width:440px;width:100%;
+  transform:scale(0.94) translateY(16px);
+  transition:transform 0.25s cubic-bezier(0.34,1.56,0.64,1),opacity 0.25s;
+  opacity:0;position:relative;
+}
+.modal-backdrop.open .modal-box{transform:scale(1) translateY(0);opacity:1}
+.modal-close-btn{
+  position:absolute;top:16px;right:16px;
+  width:28px;height:28px;border-radius:7px;background:var(--c-surface2);
+  border:1px solid var(--c-border);color:var(--c-muted);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  font-size:16px;transition:var(--tr);
+}
+.modal-close-btn:hover{color:var(--c-text);border-color:var(--c-border2)}
+.modal-warning-icon{
+  width:56px;height:56px;border-radius:16px;margin:0 auto 20px;
+  display:flex;align-items:center;justify-content:center;font-size:24px;
+}
+.modal-warning-icon.danger{background:var(--c-red-glow);color:var(--c-red);border:1px solid rgba(248,113,113,0.25)}
+.modal-title{font-size:18px;font-weight:700;text-align:center;margin-bottom:8px;letter-spacing:-0.3px}
+.modal-desc{font-size:13px;color:var(--c-muted);text-align:center;line-height:1.6;margin-bottom:24px}
+.modal-candidate-name{
+  display:block;text-align:center;
+  background:var(--c-bg);border:1px solid var(--c-border2);
+  border-radius:9px;padding:10px 16px;font-weight:600;
+  color:var(--c-text);margin-bottom:20px;font-size:14px;
+}
+.modal-actions{display:flex;gap:10px}
+.modal-actions .btn{flex:1;justify-content:center;height:42px}
+
+/* view modal */
+.view-modal .modal-box{max-width:520px}
+.view-photo{
+  width:80px;height:80px;border-radius:16px;object-fit:cover;
+  border:2px solid var(--c-border2);margin:0 auto 16px;display:block;
+}
+.view-name{font-size:18px;font-weight:700;text-align:center;margin-bottom:4px}
+.view-id{font-size:12px;color:var(--c-muted);text-align:center;margin-bottom:20px}
+.view-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:12px;
+}
+.view-item{background:var(--c-bg);border:1px solid var(--c-border);border-radius:9px;padding:10px 14px}
+.view-item-label{font-size:10px;color:var(--c-muted);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:3px}
+.view-item-val{font-size:13px;font-weight:500;word-break:break-word}
+.view-item.full{grid-column:1/-1}
+
+/* loading spinner */
+.spinner{
+  width:16px;height:16px;border:2px solid rgba(255,255,255,0.3);
+  border-top-color:#fff;border-radius:50%;
+  animation:spin 0.7s linear infinite;display:inline-block;flex-shrink:0;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ============================================================
+   ANIMATIONS
+   ============================================================ */
+@keyframes fadeSlideIn{
+  from{opacity:0;transform:translateY(12px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.page-content{animation:fadeSlideIn 0.4s ease-out}
+tbody tr{animation:fadeSlideIn 0.2s ease-out both}
+
+/* ============================================================
+   HIGHLIGHT
+   ============================================================ */
+mark{background:rgba(91,110,245,0.35);color:var(--c-text);border-radius:2px;padding:0 1px}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media(max-width:900px){
+  .stats-row{grid-template-columns:1fr 1fr}
+  .stats-row .stat-card:last-child{grid-column:1/-1}
+}
+@media(max-width:640px){
+  .page-content{padding:14px}
+  .stats-row{grid-template-columns:1fr}
+  .topnav-badge{display:none}
+  .toolbar-inner{flex-direction:column;align-items:stretch}
+  .search-wrap{min-width:0}
+  .toolbar-divider{display:none}
+  .toolbar-buttons{display:flex;gap:8px;flex-wrap:wrap}
+  .toolbar-buttons .btn{flex:1;justify-content:center}
+  .pagination-container{flex-direction:column;align-items:stretch;gap:10px}
+  .page-controls{justify-content:center}
+  .page-info,.per-page-wrap{justify-content:center}
+  .per-page-wrap{justify-content:center}
+  .page-info{text-align:center}
+}
+</style>
 </head>
 <body>
-    <header class="header">
-        <div class="header-grid">
-            <div class="header-branding">
-                <i class="fa-solid fa-graduation-cap"></i>
-                <h1>Candidate Management System</h1>
-            </div>
-            <a href="index.html" class="nav-link">
-                <i class="fa-solid fa-plus"></i>
-                <span>Add Candidate</span>
-            </a>
-        </div>
-    </header>
 
-    <section class="main-section">
-        <div class="container">
-            <div class="dashboard-header">
-                <div class="header-content">
-                    <h1>Candidates Dashboard</h1>
-                    <p>Manage and track all candidate registrations</p>
-                </div>
-                <div class="dashboard-stats">
-                    <div class="stat-card">
-                        <div class="stat-number" id="totalCandidates">0</div>
-                        <div class="stat-label">Total Candidates</div>
-                    </div>
-                </div>
-            </div>
+<div class="app-shell">
 
-            <div class="dashboard-toolbar">
-                <div class="search-box">
-                    <i class="fa-solid fa-magnifying-glass"></i>
-                    <input type="text" id="searchInput" placeholder="Search by name, ID, or organization...">
-                </div>
-                <div class="toolbar-actions">
-                    <button class="btn btn-secondary" id="exportBtn">
-                        <i class="fa-solid fa-download"></i>
-                        Export to Excel
-                    </button>
-                    <button class="btn btn-danger" id="deleteAllBtn">
-                        <i class="fa-solid fa-trash"></i>
-                        Clear All
-                    </button>
-                </div>
-            </div>
+  <!-- TOP NAV -->
+  <nav class="topnav">
+    <div class="topnav-brand">
+      <div class="brand-icon">🎓</div>
+      <div class="brand-name">CandidateOS <span>Dashboard</span></div>
+    </div>
+    <div class="topnav-actions">
+      <div class="topnav-badge" id="navBadge">Candidates: <strong id="navCount">0</strong></div>
+      <a href="index.html" class="btn-nav">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add Candidate
+      </a>
+    </div>
+  </nav>
 
-            <div class="table-wrapper">
-                <table class="data-table" id="candidatesTable">
-                    <thead>
-                        <tr>
-                            <th class="col-photo">Photo</th>
-                            <th class="col-name">Name</th>
-                            <th class="col-id">ID</th>
-                            <th class="col-email">Email</th>
-                            <th class="col-phone">Phone</th>
-                            <th class="col-org">Organization</th>
-                            <th class="col-class">Class</th>
-                            <th class="col-blood">Blood</th>
-                            <th class="col-actions">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tableBody">
-                        <tr class="empty-state">
-                            <td colspan="9">
-                                <div class="empty-message">
-                                    <i class="fa-solid fa-inbox"></i>
-                                    <p>No candidates registered yet</p>
-                                    <a href="index.html" class="btn btn-primary">Add First Candidate</a>
-                                </div>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
+  <!-- PAGE -->
+  <div class="page-content">
 
-        <div class="bg-shape shape1"></div>
-        <div class="bg-shape shape2"></div>
-    </section>
-
-    <!-- Modal for viewing details -->
-    <div id="detailsModal" class="modal">
-        <div class="modal-content">
-            <button class="modal-close" id="closeModal">&times;</button>
-            <div class="modal-body" id="modalBody"></div>
-        </div>
+    <!-- Page Header -->
+    <div class="page-header">
+      <div>
+        <div class="page-title">Candidate <span>Registry</span></div>
+        <div class="page-sub">Manage, search and export candidate records</div>
+      </div>
     </div>
 
-    <!-- Modal for editing candidate -->
-    <div id="editModal" class="modal">
-        <div class="modal-content modal-large">
-            <button class="modal-close" id="closeEditModal">&times;</button>
-            <div id="editFormContainer"></div>
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-card total">
+        <div class="stat-icon">👥</div>
+        <div class="stat-body">
+          <div class="stat-num" id="statTotal">0</div>
+          <div class="stat-label">Total Candidates</div>
         </div>
+        <div class="stat-trend" id="statTotalTrend">All time</div>
+      </div>
+      <div class="stat-card saved">
+        <div class="stat-icon">✅</div>
+        <div class="stat-body">
+          <div class="stat-num" id="statSaved">0</div>
+          <div class="stat-label">Saved Candidates</div>
+        </div>
+        <div class="stat-trend" id="statSavedTrend">Active</div>
+      </div>
+      <div class="stat-card deleted">
+        <div class="stat-icon">🗑️</div>
+        <div class="stat-body">
+          <div class="stat-num" id="statDeleted">0</div>
+          <div class="stat-label">Deleted Candidates</div>
+        </div>
+        <div class="stat-trend" id="statDeletedTrend">Removed</div>
+      </div>
     </div>
 
-    <script src="script.js"></script>
+    <!-- Toolbar -->
+    <div class="toolbar-container">
+      <div class="toolbar-inner">
+        <div class="search-wrap">
+          <span class="search-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </span>
+          <input class="search-input" id="searchInput" type="text" placeholder="Search name, ID, father, email, section, mobile…" autocomplete="off" />
+          <button class="search-clear" id="searchClear" title="Clear search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <div class="toolbar-divider"></div>
+        <div class="toolbar-buttons" style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-export" id="exportBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export Excel
+          </button>
+          <button class="btn btn-danger-outline" id="clearAllBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+            Clear All
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="table-outer">
+      <div class="table-scroll">
+        <table id="candidateTable">
+          <thead>
+            <tr>
+              <th class="td-photo">Photo</th>
+              <th>Name / ID</th>
+              <th>Father's Name</th>
+              <th>Date of Birth</th>
+              <th>Section</th>
+              <th>Email</th>
+              <th>Mobile</th>
+              <th>Address</th>
+              <th>Created</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Pagination Footer -->
+    <div class="pagination-container">
+      <div class="page-info" id="pageInfo">Showing <strong>0</strong> of <strong>0</strong> entries</div>
+      <div class="page-controls" id="pageControls"></div>
+      <div class="per-page-wrap">
+        <span class="per-page-label">Rows per page:</span>
+        <select class="per-page-select" id="perPageSelect">
+          <option value="10">10</option>
+          <option value="25">25</option>
+          <option value="50" selected>50</option>
+          <option value="100">100</option>
+          <option value="9999">All</option>
+        </select>
+      </div>
+    </div>
+
+  </div><!-- /page-content -->
+</div><!-- /app-shell -->
+
+<!-- ===================== MODALS ===================== -->
+
+<!-- Delete Single -->
+<div class="modal-backdrop" id="deleteModal">
+  <div class="modal-box">
+    <button class="modal-close-btn" data-close="deleteModal">×</button>
+    <div class="modal-warning-icon danger">⚠️</div>
+    <div class="modal-title">Delete Candidate</div>
+    <div class="modal-desc">This action is permanent and cannot be undone. You are about to remove:</div>
+    <span class="modal-candidate-name" id="deleteModalName">—</span>
+    <div class="modal-actions">
+      <button class="btn btn-neutral" data-close="deleteModal">Cancel</button>
+      <button class="btn btn-danger-solid" id="confirmDeleteBtn">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- Clear All -->
+<div class="modal-backdrop" id="clearAllModal">
+  <div class="modal-box">
+    <button class="modal-close-btn" data-close="clearAllModal">×</button>
+    <div class="modal-warning-icon danger">🚫</div>
+    <div class="modal-title">Clear All Records</div>
+    <div class="modal-desc">Are you sure you want to delete <strong id="clearAllCount">all</strong> candidate records? This will permanently erase all data and cannot be undone.</div>
+    <div class="modal-actions">
+      <button class="btn btn-neutral" data-close="clearAllModal">Cancel</button>
+      <button class="btn btn-danger-solid" id="confirmClearAllBtn">Delete All</button>
+    </div>
+  </div>
+</div>
+
+<!-- View Candidate -->
+<div class="modal-backdrop view-modal" id="viewModal">
+  <div class="modal-box" style="max-width:520px">
+    <button class="modal-close-btn" data-close="viewModal">×</button>
+    <div id="viewModalContent"></div>
+  </div>
+</div>
+
+<!-- Export progress -->
+<div class="modal-backdrop" id="exportModal">
+  <div class="modal-box" style="max-width:320px;text-align:center">
+    <div style="font-size:32px;margin-bottom:12px">📊</div>
+    <div class="modal-title" style="margin-bottom:8px">Exporting…</div>
+    <div class="modal-desc" id="exportStatus">Preparing data…</div>
+  </div>
+</div>
+
+<!-- ===================== JS ===================== -->
+<script>
+/* ================================================================
+   CANDIDATE MANAGEMENT DASHBOARD
+   Production-grade, single-file implementation
+   ================================================================ */
+
+'use strict';
+
+// ─── Storage Keys ─────────────────────────────────────────────
+const STORAGE_KEY    = 'cms_candidates_v2';
+const DELETED_COUNT_KEY = 'cms_deleted_count';
+
+// ─── State ────────────────────────────────────────────────────
+let state = {
+  candidates: [],
+  filtered:   [],
+  query:      '',
+  page:       1,
+  perPage:    50,
+  pendingDeleteId: null,
+  deletedCount: 0,
+};
+
+// ─── Persistence ──────────────────────────────────────────────
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    state.candidates = raw ? JSON.parse(raw) : [];
+  } catch { state.candidates = []; }
+  try {
+    state.deletedCount = parseInt(localStorage.getItem(DELETED_COUNT_KEY) || '0', 10);
+  } catch { state.deletedCount = 0; }
+  state.filtered = [...state.candidates];
+}
+
+function saveData() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state.candidates));
+    localStorage.setItem(DELETED_COUNT_KEY, String(state.deletedCount));
+  } catch (e) {
+    if (e.name === 'QuotaExceededError') {
+      alert('Storage quota exceeded. Please export and clear old records.');
+    }
+  }
+}
+
+// ─── Helpers ──────────────────────────────────────────────────
+function esc(str) {
+  if (!str) return '';
+  const d = document.createElement('div');
+  d.textContent = String(str);
+  return d.innerHTML;
+}
+
+function hlText(text, query) {
+  if (!query || !text) return esc(text);
+  const escaped = esc(text);
+  const q = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return escaped.replace(new RegExp(`(${q})`, 'gi'), '<mark>$1</mark>');
+}
+
+function formatDate(iso) {
+  if (!iso) return '—';
+  try {
+    return new Date(iso).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' });
+  } catch { return iso; }
+}
+
+function formatDateTime(iso) {
+  if (!iso) return '—';
+  try {
+    return new Date(iso).toLocaleString('en-IN', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' });
+  } catch { return iso; }
+}
+
+// ─── Update Stats Cards ───────────────────────────────────────
+function updateStats() {
+  const total   = state.candidates.length;
+  const saved   = total;
+  const deleted = state.deletedCount;
+
+  animateNumber('statTotal',   total);
+  animateNumber('statSaved',   saved);
+  animateNumber('statDeleted', deleted);
+
+  // nav badge
+  document.getElementById('navCount').textContent = total;
+
+  // trend labels
+  document.getElementById('statTotalTrend').textContent   = total   > 0 ? `+${total} total`   : 'No records';
+  document.getElementById('statSavedTrend').textContent   = saved   > 0 ? `${saved} active`   : 'None';
+  document.getElementById('statDeletedTrend').textContent = deleted > 0 ? `${deleted} removed` : 'None';
+}
+
+const _numCache = {};
+function animateNumber(id, target) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const start = _numCache[id] || 0;
+  _numCache[id] = target;
+  if (start === target) { el.textContent = target; return; }
+  const dur = 400, step = 16;
+  let cur = start, t = 0;
+  const ticker = setInterval(() => {
+    t += step;
+    cur = Math.round(start + (target - start) * Math.min(t / dur, 1));
+    el.textContent = cur;
+    if (t >= dur) { el.textContent = target; clearInterval(ticker); }
+  }, step);
+}
+
+// ─── Search & Filter ──────────────────────────────────────────
+function applyFilter() {
+  const q = state.query.toLowerCase().trim();
+  if (!q) {
+    state.filtered = [...state.candidates];
+  } else {
+    state.filtered = state.candidates.filter(c => {
+      return (
+        (c.candidateName   || '').toLowerCase().includes(q) ||
+        (c.fatherName      || '').toLowerCase().includes(q) ||
+        (c.candidateId     || '').toLowerCase().includes(q) ||
+        (c.section         || '').toLowerCase().includes(q) ||
+        (c.email           || '').toLowerCase().includes(q) ||
+        (c.phone           || '').toLowerCase().includes(q) ||
+        (c.organizationName|| '').toLowerCase().includes(q)
+      );
+    });
+  }
+  state.page = 1;
+}
+
+// ─── Render Table ─────────────────────────────────────────────
+function renderTable() {
+  const tbody = document.getElementById('tableBody');
+  const { filtered, page, perPage } = state;
+  const q = state.query;
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = `
+      <tr class="empty-state-row">
+        <td colspan="10">
+          <div class="empty-state">
+            <div class="empty-icon">📭</div>
+            <p>${state.query ? 'No candidates match your search' : 'No candidates registered yet'}</p>
+            <span>${state.query ? 'Try a different keyword' : 'Go to the registration form to add your first candidate'}</span>
+          </div>
+        </td>
+      </tr>`;
+    updatePagination();
+    return;
+  }
+
+  const total = filtered.length;
+  const pagePerPage = perPage === 9999 ? total : perPage;
+  const startIdx = (page - 1) * pagePerPage;
+  const endIdx   = Math.min(startIdx + pagePerPage, total);
+  const pageData  = filtered.slice(startIdx, endIdx);
+
+  const frag = document.createDocumentFragment();
+
+  pageData.forEach(c => {
+    const tr = document.createElement('tr');
+    tr.dataset.id = c.id;
+
+    const photoHtml = c.photo
+      ? `<img src="${c.photo}" class="candidate-photo" alt="${esc(c.candidateName)}" loading="lazy">`
+      : `<div class="photo-placeholder">👤</div>`;
+
+    const sectionBadge = c.section
+      ? `<span class="badge badge-section">${hlText(c.section, q)}</span>`
+      : '<span class="text-muted">—</span>';
+
+    tr.innerHTML = `
+      <td class="td-photo">${photoHtml}</td>
+      <td class="td-name no-wrap">
+        <div class="name-main">${hlText(c.candidateName, q)}</div>
+        <div class="name-id text-muted">${hlText(c.candidateId, q)}</div>
+      </td>
+      <td class="no-wrap">${hlText(c.fatherName, q) || '<span class="text-muted">—</span>'}</td>
+      <td class="no-wrap text-muted">${formatDate(c.dob)}</td>
+      <td>${sectionBadge}</td>
+      <td class="no-wrap">${hlText(c.email, q) || '<span class="text-muted">—</span>'}</td>
+      <td class="no-wrap">${hlText(c.phone, q) || '<span class="text-muted">—</span>'}</td>
+      <td class="addr-cell" title="${esc(c.address)}">${esc(c.address) || '<span class="text-muted">—</span>'}</td>
+      <td class="no-wrap text-muted text-xs">${formatDateTime(c.timestamp)}</td>
+      <td>
+        <div class="action-cell">
+          <button class="act-btn view-act" title="View Details" data-id="${c.id}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+          ${c.photo ? `<button class="act-btn dl" title="Download Photo" data-id="${c.id}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          </button>` : ''}
+          <button class="act-btn del" title="Delete" data-id="${c.id}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+          </button>
+        </div>
+      </td>`;
+    frag.appendChild(tr);
+  });
+
+  tbody.innerHTML = '';
+  tbody.appendChild(frag);
+  updatePagination();
+}
+
+// ─── Pagination ───────────────────────────────────────────────
+function updatePagination() {
+  const total      = state.filtered.length;
+  const pagePerPage = state.perPage === 9999 ? total || 1 : state.perPage;
+  const totalPages = Math.max(1, Math.ceil(total / pagePerPage));
+  const page       = state.page;
+  const startRec   = total === 0 ? 0 : (page - 1) * pagePerPage + 1;
+  const endRec     = Math.min(page * pagePerPage, total);
+
+  document.getElementById('pageInfo').innerHTML =
+    `Showing <strong>${startRec}–${endRec}</strong> of <strong>${total}</strong> entries`;
+
+  // build page buttons
+  const ctrl = document.getElementById('pageControls');
+  ctrl.innerHTML = '';
+
+  function makeBtn(label, disabled, active, onClick, svgContent) {
+    const b = document.createElement('button');
+    b.className = 'page-btn' + (active ? ' active' : '');
+    b.disabled  = disabled;
+    b.innerHTML = svgContent || label;
+    if (!disabled && !active) b.addEventListener('click', onClick);
+    return b;
+  }
+
+  // Prev
+  ctrl.appendChild(makeBtn('', page <= 1, false, () => goPage(page - 1),
+    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>`));
+
+  // Page numbers (smart ellipsis)
+  const pages = [];
+  if (totalPages <= 7) {
+    for (let i = 1; i <= totalPages; i++) pages.push(i);
+  } else {
+    pages.push(1);
+    if (page > 3) pages.push('…');
+    for (let i = Math.max(2, page - 1); i <= Math.min(totalPages - 1, page + 1); i++) pages.push(i);
+    if (page < totalPages - 2) pages.push('…');
+    pages.push(totalPages);
+  }
+
+  pages.forEach(p => {
+    if (p === '…') {
+      const span = document.createElement('span');
+      span.className = 'page-ellipsis'; span.textContent = '…';
+      ctrl.appendChild(span);
+    } else {
+      ctrl.appendChild(makeBtn(p, false, p === page, () => goPage(p)));
+    }
+  });
+
+  // Next
+  ctrl.appendChild(makeBtn('', page >= totalPages, false, () => goPage(page + 1),
+    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>`));
+}
+
+function goPage(n) {
+  const pagePerPage = state.perPage === 9999 ? state.filtered.length || 1 : state.perPage;
+  const totalPages = Math.max(1, Math.ceil(state.filtered.length / pagePerPage));
+  state.page = Math.max(1, Math.min(n, totalPages));
+  renderTable();
+  document.querySelector('.table-outer').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+// ─── Action Delegation ────────────────────────────────────────
+document.getElementById('tableBody').addEventListener('click', e => {
+  const viewBtn = e.target.closest('.view-act');
+  const delBtn  = e.target.closest('.del');
+  const dlBtn   = e.target.closest('.dl');
+
+  if (viewBtn) openViewModal(viewBtn.dataset.id);
+  if (delBtn)  openDeleteModal(delBtn.dataset.id);
+  if (dlBtn)   downloadPhoto(dlBtn.dataset.id);
+});
+
+// ─── View Modal ───────────────────────────────────────────────
+function openViewModal(id) {
+  const c = state.candidates.find(x => x.id === id);
+  if (!c) return;
+
+  const photoHtml = c.photo
+    ? `<img src="${c.photo}" class="view-photo" alt="${esc(c.candidateName)}">`
+    : `<div style="width:80px;height:80px;border-radius:16px;background:var(--c-surface2);border:2px solid var(--c-border);margin:0 auto 16px;display:flex;align-items:center;justify-content:center;font-size:32px;">👤</div>`;
+
+  function row(label, val, full) {
+    return `<div class="view-item${full ? ' full' : ''}">
+      <div class="view-item-label">${label}</div>
+      <div class="view-item-val">${val || '<span style="color:var(--c-muted2)">—</span>'}</div>
+    </div>`;
+  }
+
+  document.getElementById('viewModalContent').innerHTML = `
+    ${photoHtml}
+    <div class="view-name">${esc(c.candidateName)}</div>
+    <div class="view-id">${esc(c.candidateId)}</div>
+    <div class="view-grid">
+      ${row('Father\'s Name', esc(c.fatherName))}
+      ${row('Date of Birth', formatDate(c.dob))}
+      ${row('Section', esc(c.section))}
+      ${row('Blood Group', esc(c.bloodGroup))}
+      ${row('Organization', esc(c.organizationName))}
+      ${row('Class/Grade', esc(c.studentClass))}
+      ${row('Email', esc(c.email))}
+      ${row('Phone', esc(c.phone))}
+      ${row('Registered', formatDateTime(c.timestamp))}
+      ${row('Address', esc(c.address), true)}
+    </div>`;
+  openModal('viewModal');
+}
+
+// ─── Delete Modal ─────────────────────────────────────────────
+function openDeleteModal(id) {
+  const c = state.candidates.find(x => x.id === id);
+  if (!c) return;
+  state.pendingDeleteId = id;
+  document.getElementById('deleteModalName').textContent = c.candidateName + (c.candidateId ? ' · ' + c.candidateId : '');
+  openModal('deleteModal');
+}
+
+document.getElementById('confirmDeleteBtn').addEventListener('click', () => {
+  const id = state.pendingDeleteId;
+  if (!id) return;
+  state.candidates = state.candidates.filter(c => c.id !== id);
+  state.deletedCount++;
+  saveData();
+  applyFilter();
+  renderTable();
+  updateStats();
+  closeModal('deleteModal');
+  state.pendingDeleteId = null;
+});
+
+// ─── Clear All ────────────────────────────────────────────────
+document.getElementById('clearAllBtn').addEventListener('click', () => {
+  if (state.candidates.length === 0) return;
+  document.getElementById('clearAllCount').textContent = state.candidates.length;
+  openModal('clearAllModal');
+});
+
+document.getElementById('confirmClearAllBtn').addEventListener('click', () => {
+  state.deletedCount += state.candidates.length;
+  state.candidates = [];
+  state.filtered   = [];
+  saveData();
+  renderTable();
+  updateStats();
+  closeModal('clearAllModal');
+});
+
+// ─── Download Photo ───────────────────────────────────────────
+function downloadPhoto(id) {
+  const c = state.candidates.find(x => x.id === id);
+  if (!c || !c.photo) return;
+  const a = document.createElement('a');
+  a.href = c.photo;
+  a.download = `photo_${(c.candidateName || 'candidate').replace(/\s+/g, '_')}_${c.candidateId || c.id}.jpg`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+
+// ─── Search ───────────────────────────────────────────────────
+let searchDebounce;
+document.getElementById('searchInput').addEventListener('input', e => {
+  clearTimeout(searchDebounce);
+  const val = e.target.value;
+  document.getElementById('searchClear').style.display = val ? 'flex' : 'none';
+  searchDebounce = setTimeout(() => {
+    state.query = val;
+    applyFilter();
+    renderTable();
+  }, 220);
+});
+
+document.getElementById('searchClear').addEventListener('click', () => {
+  document.getElementById('searchInput').value = '';
+  document.getElementById('searchClear').style.display = 'none';
+  state.query = '';
+  applyFilter();
+  renderTable();
+});
+
+// ─── Per Page ─────────────────────────────────────────────────
+document.getElementById('perPageSelect').addEventListener('change', e => {
+  state.perPage = parseInt(e.target.value, 10);
+  state.page = 1;
+  renderTable();
+});
+
+// ─── Excel Export ─────────────────────────────────────────────
+document.getElementById('exportBtn').addEventListener('click', exportExcel);
+
+async function exportExcel() {
+  if (state.candidates.length === 0) { alert('No data to export.'); return; }
+
+  openModal('exportModal');
+  setExportStatus('Loading export library…');
+
+  await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
+
+  setExportStatus(`Processing ${state.candidates.length} records…`);
+  await tick();
+
+  try {
+    const XLSX = window.XLSX;
+    const wb   = XLSX.utils.book_new();
+
+    const headers = [
+      'Candidate Name','Father\'s Name','Date of Birth','Section',
+      'Candidate ID','Email','Mobile','Address','Organization',
+      'Class/Grade','Blood Group','Image Filename','Created Date'
+    ];
+
+    const rows = state.candidates.map(c => [
+      c.candidateName   || '',
+      c.fatherName      || '',
+      c.dob             || '',
+      c.section         || '',
+      c.candidateId     || '',
+      c.email           || '',
+      c.phone           || '',
+      c.address         || '',
+      c.organizationName|| '',
+      c.studentClass    || '',
+      c.bloodGroup      || '',
+      c.photo ? `photo_${(c.candidateName||'').replace(/\s+/g,'_')}_${c.candidateId||c.id}.jpg` : '',
+      c.timestamp ? new Date(c.timestamp).toLocaleString('en-IN') : '',
+    ]);
+
+    const wsData = [headers, ...rows];
+    const ws     = XLSX.utils.aoa_to_sheet(wsData);
+
+    // Column widths
+    ws['!cols'] = [22,18,14,10,16,26,14,32,20,12,12,30,20].map(w => ({ wch: w }));
+
+    // Header styles (SheetJS Community doesn't support styles, but we set anyway)
+    for (let C = 0; C < headers.length; C++) {
+      const addr = XLSX.utils.encode_cell({ r: 0, c: C });
+      if (ws[addr]) {
+        ws[addr].s = {
+          font: { bold: true, color: { rgb: 'FFFFFF' } },
+          fill: { patternType: 'solid', fgColor: { rgb: '5B6EF5' } },
+          alignment: { horizontal: 'center', vertical: 'center' },
+        };
+      }
+    }
+
+    XLSX.utils.book_append_sheet(wb, ws, 'Candidates');
+    setExportStatus('Writing file…');
+    await tick();
+
+    XLSX.writeFile(wb, `candidates_export_${Date.now()}.xlsx`);
+    closeModal('exportModal');
+  } catch (err) {
+    closeModal('exportModal');
+    alert('Export failed: ' + err.message);
+  }
+}
+
+function setExportStatus(msg) {
+  const el = document.getElementById('exportStatus');
+  if (el) el.textContent = msg;
+}
+
+function tick() { return new Promise(r => setTimeout(r, 30)); }
+
+function loadScript(src) {
+  return new Promise((res, rej) => {
+    if (document.querySelector(`script[src="${src}"]`)) { res(); return; }
+    const s = document.createElement('script');
+    s.src = src; s.onload = res; s.onerror = rej;
+    document.head.appendChild(s);
+  });
+}
+
+// ─── Modal Helpers ────────────────────────────────────────────
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+// Close on backdrop click or close btn
+document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+  backdrop.addEventListener('click', e => {
+    if (e.target === backdrop) closeModal(backdrop.id);
+  });
+});
+document.querySelectorAll('[data-close]').forEach(btn => {
+  btn.addEventListener('click', () => closeModal(btn.dataset.close));
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+  }
+});
+
+// ─── Listen for new candidates from registration page ─────────
+// (The registration page writes to the same localStorage key)
+window.addEventListener('storage', e => {
+  if (e.key === STORAGE_KEY) {
+    loadData();
+    applyFilter();
+    renderTable();
+    updateStats();
+  }
+});
+
+// ─── Bootstrap ────────────────────────────────────────────────
+function init() {
+  loadData();
+  applyFilter();
+  renderTable();
+  updateStats();
+
+  // Set perPage selector to match state
+  const sel = document.getElementById('perPageSelect');
+  sel.value = state.perPage;
+}
+
+init();
+</script>
 </body>
 </html>
